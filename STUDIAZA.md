@@ -315,7 +315,11 @@ Acest fișier izolează **toate** apelurile către Firestore și backend ca să 
 ## 9. Pasul 8 — Interfața React și componentele UI
 
 - **`src/App.tsx`**:
-  - Subscriere la `onAuthStateChanged(auth, ...)` pentru a detecta starea de autentificare.
+  - Subscriere la `onAuthStateChanged(auth, ...)` + `adminChecked` pentru a controla exact cele **3 stări de acces**:
+    1. **Neautentificat (`!user`)**: vede doar ecranul de **Autentificare Google** (nu se încarcă date în interfață, iar la deconectare starea locală se golește).
+    2. **Alt cont Google autentificat (`user && !isAdmin`)**: vede dashboard-ul complet în modul **doar citire și export** (cu banner informativ galben și toate acțiunile de scriere blocate).
+    3. **Administrator verificat (`user && isAdmin` — `writecenter.info@gmail.com`)**: acces complet (sincronizare, adăugare, editare, ștergere, import JSON).
+  - *Notă importantă*: API-urile `/api/draws.json` și `/api/years-dates.json` rămân publice cu CORS `*` ca să poată citi aplicația externă (`eurojackpot-tsx`). `years-dates.json` este păstrat doar pentru compatibilitate (în vechiul `scraper.py` cu Playwright era necesar ca să țină minte datele din dropdown-urile Angular).
   - Autentificare cu `signInWithPopup(auth, googleProvider)` (ideal în iframe și SPA).
   - Stare `draws`, `filteredDraws` (filtrare `useMemo` după an și căutare dată), paginare `50 rânduri/pagină`.
   - Strip KPI cu 4 coloane: Total extrageri, Prima extragere, Ultima extragere, Verificare integritate (`validateDrawsIntegrity`).
