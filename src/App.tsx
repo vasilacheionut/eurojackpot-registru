@@ -7,6 +7,7 @@ import {
   ChevronRight,
   LogIn,
   LogOut,
+  Lock,
   Pencil,
   Plus,
   RefreshCw,
@@ -45,12 +46,13 @@ const ROWS_PER_PAGE = 50;
 
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
+  const [adminChecked, setAdminChecked] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [draws, setDraws] = useState<EurojackpotDrawRecord[]>([]);
-  const [loadingDraws, setLoadingDraws] = useState(true);
+  const [loadingDraws, setLoadingDraws] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -94,17 +96,34 @@ export default function App() {
       setUser(currentUser);
       setAuthReady(true);
       if (currentUser) {
-        void checkUserIsAdmin(currentUser).then(setIsAdmin);
+        setAdminChecked(false);
+        void checkUserIsAdmin(currentUser).then((allowed) => {
+          setIsAdmin(allowed);
+          setAdminChecked(true);
+          if (!allowed) {
+            setSyncReport(null);
+            setModalOpen(false);
+            setDeletingDraw(null);
+          }
+        });
       } else {
         setIsAdmin(false);
+        setAdminChecked(true);
+        setDraws([]);
+        setSyncReport(null);
+        setActionMessage(null);
+        setModalOpen(false);
+        setDeletingDraw(null);
       }
     });
     return unsubscribe;
   }, []);
 
   useEffect(() => {
-    void fetchDraws();
-  }, [fetchDraws]);
+    if (authReady && adminChecked && user) {
+      void fetchDraws();
+    }
+  }, [authReady, adminChecked, user, fetchDraws]);
 
   const showToast = (type: 'ok' | 'err', text: string) => {
     setActionMessage({ type, text });
@@ -128,6 +147,9 @@ export default function App() {
 
   const handleSignOut = async () => {
     setAuthError(null);
+    setDraws([]);
+    setSyncReport(null);
+    setActionMessage(null);
     await signOut(auth);
   };
 
@@ -233,6 +255,63 @@ export default function App() {
 
   const latestDraw = draws.length > 0 ? draws[0] : null;
   const firstDraw = draws.length > 0 ? draws[draws.length - 1] : null;
+
+  if (!authReady || !adminChecked) {
+    return (
+      <div className="min-h-screen bg-[#F7F8FA] text-slate-900 flex items-center justify-center p-6">
+        <div className="text-sm text-slate-500 flex items-center gap-2.5">
+          <RefreshCw className="w-4 h-4 animate-spin" />
+          <span>Se verifică sesiunea...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-[#F7F8FA] text-slate-900 flex flex-col items-center justify-center p-6">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-8 space-y-6">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5 text-slate-900">
+              <Lock className="w-5 h-5 text-slate-700 shrink-0" />
+              <h1 className="text-xl font-bold tracking-tight">Eurojackpot Registru</h1>
+            </div>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Zonă privată de administrare. Autentifică-te cu contul Google de administrator pentru a vedea și gestiona extragerile.
+            </p>
+          </div>
+
+          {authError && (
+            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{authError}</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleSignIn}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <LogIn className="w-4 h-4" />
+            <span>Autentificare Google</span>
+          </button>
+
+          <p className="text-xs text-slate-500 leading-relaxed pt-2 border-t border-slate-100">
+            Datele JSON publice rămân disponibile pentru aplicația principală la{' '}
+            <a href="/api/draws.json" target="_blank" rel="noreferrer" className="underline hover:text-slate-800">
+              /api/draws.json
+            </a>{' '}
+            și{' '}
+            <a href="/api/years-dates.json" target="_blank" rel="noreferrer" className="underline hover:text-slate-800">
+              /api/years-dates.json
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-slate-900 flex flex-col">

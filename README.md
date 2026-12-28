@@ -18,8 +18,10 @@ Aplicație web full-stack (**React + TypeScript + Vite + Express + Firebase Fire
 
 2. **Securitate și autentificare (Admin unic)**
    - Autentificare cu **Google (Firebase Auth)**.
-   - **Citire publică** pe colecția `draws` (necesară aplicației principale și rutelor JSON publice).
-   - **Scriere, editare, ștergere și sincronizare** permise **exclusiv** contului de administrator verificat: `writecenter.info@gmail.com` (`email_verified == true`). Orice alt cont Google autentificat primește doar drept de citire și export.
+   - **Vizitatorii neautentificați** văd doar ecranul de **Autentificare Google**.
+   - **Orice alt cont Google autentificat** vede dashboard-ul în modul **doar citire și export** (toate acțiunile de scriere, editare, ștergere, import și sincronizare rămân blocate).
+   - **Citire publică API** pe colecția `draws` și pe rutele `/api/draws.json` / `/api/years-dates.json` (necesară aplicației principale `eurojackpot-tsx`).
+   - **Scriere, editare, ștergere și sincronizare** permise **exclusiv** contului verificat `writecenter.info@gmail.com`.
    - Protecția este impusă în **ambele locuri**:
      - în **`firestore.rules`** (la nivelul bazei de date Firestore),
      - în **`server.ts`** (`POST /api/sync-draws` verifică semnătura criptografică a token-ului Firebase cu `verifyIdToken`).
