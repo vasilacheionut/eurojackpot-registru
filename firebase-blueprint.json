@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "Draw": {
+      "title": "Eurojackpot Draw",
+      "description": "O singură extragere Eurojackpot identificată unic prin data ISO YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "year": {
+          "type": "integer",
+          "description": "Anul calendaristic al extragerii (ex. 2026)."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^(0[1-9]|[12][0-9]|3[01])\\.(0[1-9]|1[0-2])\\.[0-9]{4}$",
+          "description": "Data extragerii în format DD.MM.YYYY (ex. 25.12.2026)."
+        },
+        "mainNumbers": {
+          "type": "array",
+          "description": "Exact 5 numere principale unice între 1 și 50, sortate crescător."
+        },
+        "euroNumbers": {
+          "type": "array",
+          "description": "Exact 2 numere Euro unice între 1 și 12, sortate crescător."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["auto", "manual", "import"],
+          "description": "Originea înregistrării extragerii."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de server la creare sau actualizare (serverTimestamp)."
+        }
+      },
+      "required": ["year", "date", "mainNumbers", "euroNumbers", "source", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "Admin User",
+      "description": "Înregistrare UID autorizat suplimentar pentru administrare.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Rolul atribuit administratorului."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Emailul administratorului verificat."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data adăugării rolului de admin (serverTimestamp)."
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/draws/{drawId}": {
+      "schema": { "$ref": "#/entities/Draw" },
+      "description": "Colecția publică pentru citire cu toate extragerile Eurojackpot. ID-ul documentului este data ISO YYYY-MM-DD."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Colecția restricționată cu administratori autorizați suplimentari, indexată după Firebase Auth UID."
+    }
+  }
+}

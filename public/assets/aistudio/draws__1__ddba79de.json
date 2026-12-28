@@ -1,0 +1,1549 @@
+{
+  "draws": [
+    {
+      "year": 2026,
+      "date": "25.12.2026",
+      "mainNumbers": [
+        8,
+        29,
+        34,
+        44,
+        49
+      ],
+      "euroNumbers": [
+        2,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "22.12.2026",
+      "mainNumbers": [
+        3,
+        17,
+        19,
+        34,
+        43
+      ],
+      "euroNumbers": [
+        9,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "18.12.2026",
+      "mainNumbers": [
+        2,
+        17,
+        26,
+        40,
+        46
+      ],
+      "euroNumbers": [
+        4,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "15.12.2026",
+      "mainNumbers": [
+        2,
+        15,
+        17,
+        27,
+        33
+      ],
+      "euroNumbers": [
+        2,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "11.12.2026",
+      "mainNumbers": [
+        1,
+        21,
+        22,
+        27,
+        43
+      ],
+      "euroNumbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "08.12.2026",
+      "mainNumbers": [
+        1,
+        4,
+        17,
+        24,
+        47
+      ],
+      "euroNumbers": [
+        7,
+        8
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "04.12.2026",
+      "mainNumbers": [
+        16,
+        22,
+        23,
+        42,
+        49
+      ],
+      "euroNumbers": [
+        1,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "01.12.2026",
+      "mainNumbers": [
+        18,
+        23,
+        25,
+        37,
+        39
+      ],
+      "euroNumbers": [
+        2,
+        10
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "27.11.2026",
+      "mainNumbers": [
+        20,
+        21,
+        23,
+        25,
+        26
+      ],
+      "euroNumbers": [
+        3,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "24.11.2026",
+      "mainNumbers": [
+        22,
+        32,
+        35,
+        36,
+        40
+      ],
+      "euroNumbers": [
+        3,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "20.11.2026",
+      "mainNumbers": [
+        15,
+        28,
+        29,
+        34,
+        35
+      ],
+      "euroNumbers": [
+        5,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "17.11.2026",
+      "mainNumbers": [
+        1,
+        5,
+        7,
+        15,
+        19
+      ],
+      "euroNumbers": [
+        1,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "13.11.2026",
+      "mainNumbers": [
+        5,
+        12,
+        27,
+        35,
+        44
+      ],
+      "euroNumbers": [
+        4,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "10.11.2026",
+      "mainNumbers": [
+        7,
+        15,
+        17,
+        40,
+        44
+      ],
+      "euroNumbers": [
+        5,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "06.11.2026",
+      "mainNumbers": [
+        7,
+        30,
+        32,
+        35,
+        44
+      ],
+      "euroNumbers": [
+        2,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "03.11.2026",
+      "mainNumbers": [
+        2,
+        5,
+        12,
+        32,
+        43
+      ],
+      "euroNumbers": [
+        1,
+        3
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "30.10.2026",
+      "mainNumbers": [
+        21,
+        26,
+        37,
+        39,
+        42
+      ],
+      "euroNumbers": [
+        5,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "27.10.2026",
+      "mainNumbers": [
+        11,
+        33,
+        38,
+        42,
+        47
+      ],
+      "euroNumbers": [
+        11,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "23.10.2026",
+      "mainNumbers": [
+        15,
+        20,
+        23,
+        29,
+        30
+      ],
+      "euroNumbers": [
+        5,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "20.10.2026",
+      "mainNumbers": [
+        5,
+        16,
+        32,
+        34,
+        38
+      ],
+      "euroNumbers": [
+        8,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "16.10.2026",
+      "mainNumbers": [
+        12,
+        24,
+        25,
+        29,
+        45
+      ],
+      "euroNumbers": [
+        1,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "13.10.2026",
+      "mainNumbers": [
+        11,
+        17,
+        20,
+        22,
+        35
+      ],
+      "euroNumbers": [
+        4,
+        8
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "09.10.2026",
+      "mainNumbers": [
+        18,
+        38,
+        41,
+        43,
+        46
+      ],
+      "euroNumbers": [
+        7,
+        10
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "06.10.2026",
+      "mainNumbers": [
+        7,
+        12,
+        19,
+        28,
+        50
+      ],
+      "euroNumbers": [
+        1,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "02.10.2026",
+      "mainNumbers": [
+        4,
+        6,
+        7,
+        17,
+        45
+      ],
+      "euroNumbers": [
+        7,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "29.09.2026",
+      "mainNumbers": [
+        21,
+        30,
+        36,
+        43,
+        48
+      ],
+      "euroNumbers": [
+        1,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "25.09.2026",
+      "mainNumbers": [
+        2,
+        7,
+        10,
+        29,
+        30
+      ],
+      "euroNumbers": [
+        5,
+        10
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "22.09.2026",
+      "mainNumbers": [
+        17,
+        23,
+        33,
+        46,
+        47
+      ],
+      "euroNumbers": [
+        4,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "18.09.2026",
+      "mainNumbers": [
+        4,
+        25,
+        30,
+        32,
+        33
+      ],
+      "euroNumbers": [
+        4,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "15.09.2026",
+      "mainNumbers": [
+        5,
+        6,
+        10,
+        27,
+        42
+      ],
+      "euroNumbers": [
+        1,
+        8
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "11.09.2026",
+      "mainNumbers": [
+        14,
+        21,
+        35,
+        37,
+        49
+      ],
+      "euroNumbers": [
+        1,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "08.09.2026",
+      "mainNumbers": [
+        14,
+        27,
+        34,
+        36,
+        47
+      ],
+      "euroNumbers": [
+        3,
+        4
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "04.09.2026",
+      "mainNumbers": [
+        5,
+        14,
+        31,
+        33,
+        43
+      ],
+      "euroNumbers": [
+        3,
+        4
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "01.09.2026",
+      "mainNumbers": [
+        9,
+        14,
+        35,
+        43,
+        50
+      ],
+      "euroNumbers": [
+        3,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "28.08.2026",
+      "mainNumbers": [
+        23,
+        34,
+        39,
+        45,
+        49
+      ],
+      "euroNumbers": [
+        1,
+        4
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "25.08.2026",
+      "mainNumbers": [
+        4,
+        5,
+        7,
+        48,
+        50
+      ],
+      "euroNumbers": [
+        4,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "21.08.2026",
+      "mainNumbers": [
+        25,
+        35,
+        45,
+        46,
+        50
+      ],
+      "euroNumbers": [
+        4,
+        8
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "18.08.2026",
+      "mainNumbers": [
+        15,
+        22,
+        24,
+        34,
+        42
+      ],
+      "euroNumbers": [
+        4,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "14.08.2026",
+      "mainNumbers": [
+        5,
+        26,
+        28,
+        30,
+        40
+      ],
+      "euroNumbers": [
+        3,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "11.08.2026",
+      "mainNumbers": [
+        4,
+        11,
+        12,
+        16,
+        30
+      ],
+      "euroNumbers": [
+        8,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "07.08.2026",
+      "mainNumbers": [
+        1,
+        3,
+        6,
+        13,
+        23
+      ],
+      "euroNumbers": [
+        5,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "04.08.2026",
+      "mainNumbers": [
+        3,
+        17,
+        30,
+        35,
+        43
+      ],
+      "euroNumbers": [
+        1,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "31.07.2026",
+      "mainNumbers": [
+        4,
+        10,
+        20,
+        40,
+        41
+      ],
+      "euroNumbers": [
+        4,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "28.07.2026",
+      "mainNumbers": [
+        11,
+        25,
+        40,
+        41,
+        45
+      ],
+      "euroNumbers": [
+        1,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "24.07.2026",
+      "mainNumbers": [
+        4,
+        6,
+        8,
+        17,
+        22
+      ],
+      "euroNumbers": [
+        7,
+        10
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "21.07.2026",
+      "mainNumbers": [
+        4,
+        8,
+        10,
+        17,
+        37
+      ],
+      "euroNumbers": [
+        5,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "17.07.2026",
+      "mainNumbers": [
+        6,
+        21,
+        31,
+        47,
+        48
+      ],
+      "euroNumbers": [
+        2,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "14.07.2026",
+      "mainNumbers": [
+        5,
+        6,
+        17,
+        34,
+        36
+      ],
+      "euroNumbers": [
+        3,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "10.07.2026",
+      "mainNumbers": [
+        13,
+        25,
+        28,
+        42,
+        45
+      ],
+      "euroNumbers": [
+        5,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "07.07.2026",
+      "mainNumbers": [
+        6,
+        16,
+        24,
+        41,
+        46
+      ],
+      "euroNumbers": [
+        2,
+        3
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "03.07.2026",
+      "mainNumbers": [
+        4,
+        9,
+        20,
+        25,
+        28
+      ],
+      "euroNumbers": [
+        1,
+        3
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "30.06.2026",
+      "mainNumbers": [
+        12,
+        19,
+        34,
+        44,
+        50
+      ],
+      "euroNumbers": [
+        3,
+        8
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "26.06.2026",
+      "mainNumbers": [
+        17,
+        25,
+        35,
+        39,
+        41
+      ],
+      "euroNumbers": [
+        5,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "23.06.2026",
+      "mainNumbers": [
+        24,
+        27,
+        43,
+        48,
+        50
+      ],
+      "euroNumbers": [
+        4,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "19.06.2026",
+      "mainNumbers": [
+        16,
+        27,
+        37,
+        42,
+        45
+      ],
+      "euroNumbers": [
+        5,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "16.06.2026",
+      "mainNumbers": [
+        9,
+        26,
+        29,
+        37,
+        42
+      ],
+      "euroNumbers": [
+        1,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "12.06.2026",
+      "mainNumbers": [
+        2,
+        4,
+        14,
+        18,
+        28
+      ],
+      "euroNumbers": [
+        9,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "09.06.2026",
+      "mainNumbers": [
+        1,
+        14,
+        22,
+        39,
+        48
+      ],
+      "euroNumbers": [
+        8,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "05.06.2026",
+      "mainNumbers": [
+        21,
+        23,
+        44,
+        47,
+        50
+      ],
+      "euroNumbers": [
+        1,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "02.06.2026",
+      "mainNumbers": [
+        2,
+        36,
+        38,
+        40,
+        46
+      ],
+      "euroNumbers": [
+        7,
+        8
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "29.05.2026",
+      "mainNumbers": [
+        3,
+        20,
+        21,
+        42,
+        49
+      ],
+      "euroNumbers": [
+        5,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "26.05.2026",
+      "mainNumbers": [
+        5,
+        11,
+        23,
+        33,
+        42
+      ],
+      "euroNumbers": [
+        10,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "22.05.2026",
+      "mainNumbers": [
+        5,
+        34,
+        35,
+        42,
+        46
+      ],
+      "euroNumbers": [
+        3,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "19.05.2026",
+      "mainNumbers": [
+        10,
+        36,
+        37,
+        39,
+        47
+      ],
+      "euroNumbers": [
+        5,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "15.05.2026",
+      "mainNumbers": [
+        1,
+        32,
+        33,
+        36,
+        37
+      ],
+      "euroNumbers": [
+        7,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "12.05.2026",
+      "mainNumbers": [
+        7,
+        15,
+        19,
+        28,
+        35
+      ],
+      "euroNumbers": [
+        3,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "08.05.2026",
+      "mainNumbers": [
+        3,
+        17,
+        18,
+        31,
+        41
+      ],
+      "euroNumbers": [
+        6,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "05.05.2026",
+      "mainNumbers": [
+        1,
+        30,
+        33,
+        34,
+        43
+      ],
+      "euroNumbers": [
+        5,
+        10
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "01.05.2026",
+      "mainNumbers": [
+        10,
+        11,
+        13,
+        16,
+        27
+      ],
+      "euroNumbers": [
+        5,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "28.04.2026",
+      "mainNumbers": [
+        19,
+        20,
+        41,
+        43,
+        46
+      ],
+      "euroNumbers": [
+        5,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "24.04.2026",
+      "mainNumbers": [
+        6,
+        21,
+        29,
+        39,
+        44
+      ],
+      "euroNumbers": [
+        1,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "21.04.2026",
+      "mainNumbers": [
+        31,
+        32,
+        36,
+        39,
+        47
+      ],
+      "euroNumbers": [
+        7,
+        8
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "17.04.2026",
+      "mainNumbers": [
+        16,
+        31,
+        35,
+        43,
+        44
+      ],
+      "euroNumbers": [
+        2,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "14.04.2026",
+      "mainNumbers": [
+        13,
+        22,
+        32,
+        46,
+        47
+      ],
+      "euroNumbers": [
+        6,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "10.04.2026",
+      "mainNumbers": [
+        1,
+        6,
+        11,
+        18,
+        48
+      ],
+      "euroNumbers": [
+        10,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "07.04.2026",
+      "mainNumbers": [
+        2,
+        4,
+        16,
+        23,
+        27
+      ],
+      "euroNumbers": [
+        5,
+        8
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "03.04.2026",
+      "mainNumbers": [
+        9,
+        10,
+        18,
+        22,
+        37
+      ],
+      "euroNumbers": [
+        1,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "31.03.2026",
+      "mainNumbers": [
+        5,
+        15,
+        18,
+        20,
+        35
+      ],
+      "euroNumbers": [
+        7,
+        8
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "27.03.2026",
+      "mainNumbers": [
+        21,
+        23,
+        25,
+        38,
+        40
+      ],
+      "euroNumbers": [
+        7,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "24.03.2026",
+      "mainNumbers": [
+        9,
+        15,
+        23,
+        43,
+        48
+      ],
+      "euroNumbers": [
+        3,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "20.03.2026",
+      "mainNumbers": [
+        2,
+        17,
+        21,
+        25,
+        30
+      ],
+      "euroNumbers": [
+        2,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "17.03.2026",
+      "mainNumbers": [
+        12,
+        13,
+        16,
+        17,
+        37
+      ],
+      "euroNumbers": [
+        4,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "13.03.2026",
+      "mainNumbers": [
+        7,
+        23,
+        37,
+        44,
+        47
+      ],
+      "euroNumbers": [
+        2,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "10.03.2026",
+      "mainNumbers": [
+        2,
+        3,
+        17,
+        18,
+        28
+      ],
+      "euroNumbers": [
+        4,
+        10
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "06.03.2026",
+      "mainNumbers": [
+        8,
+        17,
+        26,
+        31,
+        47
+      ],
+      "euroNumbers": [
+        1,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "03.03.2026",
+      "mainNumbers": [
+        1,
+        9,
+        14,
+        35,
+        49
+      ],
+      "euroNumbers": [
+        2,
+        10
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "27.02.2026",
+      "mainNumbers": [
+        7,
+        17,
+        19,
+        28,
+        47
+      ],
+      "euroNumbers": [
+        2,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "24.02.2026",
+      "mainNumbers": [
+        4,
+        5,
+        26,
+        38,
+        48
+      ],
+      "euroNumbers": [
+        2,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "20.02.2026",
+      "mainNumbers": [
+        11,
+        17,
+        23,
+        36,
+        40
+      ],
+      "euroNumbers": [
+        5,
+        6
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "17.02.2026",
+      "mainNumbers": [
+        8,
+        23,
+        39,
+        40,
+        44
+      ],
+      "euroNumbers": [
+        6,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "13.02.2026",
+      "mainNumbers": [
+        1,
+        21,
+        44,
+        45,
+        46
+      ],
+      "euroNumbers": [
+        2,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "10.02.2026",
+      "mainNumbers": [
+        12,
+        19,
+        34,
+        39,
+        47
+      ],
+      "euroNumbers": [
+        4,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "06.02.2026",
+      "mainNumbers": [
+        8,
+        14,
+        38,
+        41,
+        48
+      ],
+      "euroNumbers": [
+        1,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "03.02.2026",
+      "mainNumbers": [
+        3,
+        20,
+        27,
+        37,
+        44
+      ],
+      "euroNumbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "30.01.2026",
+      "mainNumbers": [
+        8,
+        13,
+        15,
+        17,
+        37
+      ],
+      "euroNumbers": [
+        3,
+        7
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "27.01.2026",
+      "mainNumbers": [
+        13,
+        18,
+        19,
+        29,
+        32
+      ],
+      "euroNumbers": [
+        8,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "23.01.2026",
+      "mainNumbers": [
+        18,
+        36,
+        39,
+        45,
+        50
+      ],
+      "euroNumbers": [
+        6,
+        9
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "20.01.2026",
+      "mainNumbers": [
+        16,
+        26,
+        32,
+        37,
+        45
+      ],
+      "euroNumbers": [
+        2,
+        3
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "16.01.2026",
+      "mainNumbers": [
+        8,
+        16,
+        37,
+        39,
+        48
+      ],
+      "euroNumbers": [
+        5,
+        11
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "13.01.2026",
+      "mainNumbers": [
+        2,
+        16,
+        27,
+        33,
+        47
+      ],
+      "euroNumbers": [
+        6,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "09.01.2026",
+      "mainNumbers": [
+        1,
+        17,
+        19,
+        25,
+        41
+      ],
+      "euroNumbers": [
+        6,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "06.01.2026",
+      "mainNumbers": [
+        21,
+        23,
+        30,
+        33,
+        38
+      ],
+      "euroNumbers": [
+        8,
+        12
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "02.01.2026",
+      "mainNumbers": [
+        10,
+        15,
+        29,
+        34,
+        38
+      ],
+      "euroNumbers": [
+        2,
+        9
+      ]
+    }
+  ]
+}

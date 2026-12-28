@@ -1,0 +1,36 @@
+Construiește o aplicație web full-stack în React + TypeScript + Vite + Express (server.ts), cu persistență în Firebase Firestore și autentificare Firebase Auth, pentru administrarea și actualizarea automată a extragerilor Eurojackpot (fără Python și fără Playwright).
+
+1. Baza de date (Firebase Firestore)
+- Colecția `draws`, unde ID-ul fiecărui document este data în format ISO `YYYY-MM-DD` (pentru sortare rapidă și prevenirea automată a duplicatelor).
+- Câmpuri exacte per document:
+  - `year`: number (ex. 2026)
+  - `date`: string în format `DD.MM.YYYY` (ex. "25.12.2026")
+  - `mainNumbers`: number[5] (5 numere unice între 1 și 50, sortate crescător)
+  - `euroNumbers`: number[2] (2 numere unice între 1 și 12, sortate crescător)
+  - `source`: "auto" | "manual" | "import"
+  - `updatedAt`: serverTimestamp
+- Reguli de securitate (`firestore.rules`):
+  - Citire publică (`allow read: if true;`) ca să poată citi și aplicația mea principală.
+  - Scriere, editare și ștergere doar pentru admin autentificat (Google Auth / rol admin verificat).
+
+2. Surse de date & Backend Node.js (`server.ts`) — fără Playwright / Chromium
+- Rută protejată `POST /api/sync-draws` (verifică token-ul Firebase Auth în header `Authorization: Bearer <idToken>` și permisiunea de admin).
+- Nu folosi `eurojackpot.com` cu Playwright (este Angular). Încearcă cu `fetch` HTTP simplu în această ordine:
+  1. Sursă principală JSON: `https://media.lottoland.com/api/drawings/euroJackpot` (pentru ultima extragere / extragerea anterioară; parsează câmpurile `date`, `numbers` și `euroNumbers`).
+  2. Sursă de rezervă HTML static: `https://www.euro-jackpot.net/results` (și `https://www.euro-jackpot.net/results-archive-2026` pentru extragerile lipsă din anul curent; parsează cu `cheerio` sau regex strict peste HTML-ul static).
+- Verifică ce răspunde real din server, setează `User-Agent` standard și timeout de 10s, și arată clar ce sursă a reușit sau a eșuat (dacă ambele eșuează, returnează eroare clară — fără date fictive).
+- Validează strict fiecare extragere (dată validă `DD.MM.YYYY`, 5 numere unice `1–50`, 2 numere unice `1–12`, fără duplicate) și salvează în Firestore doar extragerile noi (cele care nu există deja după ID `YYYY-MM-DD`).
+- Rută publică `GET /api/draws.json` (cu CORS și `Cache-Control` scurt) care returnează toate extragerile din Firestore sortate descrescător după dată, exact în formatul:
+  {
+    "draws": [
+      { "year": 2026, "date": "25.12.2026", "mainNumbers": [8, 29, 34, 44, 49], "euroNumbers": [2, 6] }
+    ]
+  }
+
+3. Interfață (limba română, curată, responsive desktop & mobil)
+- Autentificare cu Google (Firebase Auth) pentru acțiunile de administrare.
+- Statistici sus: număr total de extrageri, prima și ultima extragere, verificare rapidă duplicate/anomalii.
+- Buton „Actualizează automat extrageri” care apelează `/api/sync-draws` și afișează câte extrageri noi au fost adăugate și din ce sursă (`lottoland` / `euro-jackpot.net`).
+- Formular pentru adăugare manuală, editare și ștergere (cu validare strictă `5 numere 1–50` + `2 numere 1–12`).
+- Import inițial din fișier `draws.json` (în loturi/batch-uri Firestore, suportând 1.000+ extrageri fără duplicate).
+- Export `draws.json` în formatul exact `{ "draws": [...] }` sortat descrescător + tabel/listă cu filtrare după an și căutare după dată.

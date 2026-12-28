@@ -1,0 +1,131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email in ['writecenter.info@gmail.com', 'vasilacheorionut@gmail.com'] ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDrawId(drawId) {
+      return drawId is string
+        && drawId.size() == 10
+        && drawId.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    function isoMatchesDisplayDate(drawId, displayDate, yearVal) {
+      let parts = drawId.split('-');
+      return parts.size() == 3
+        && displayDate == (parts[2] + '.' + parts[1] + '.' + parts[0])
+        && int(parts[0]) == yearVal;
+    }
+
+    function isValidMainNumbers(nums) {
+      return nums is list
+        && nums.size() == 5
+        && nums[0] is int && nums[1] is int && nums[2] is int && nums[3] is int && nums[4] is int
+        && nums[0] >= 1 && nums[4] <= 50
+        && nums[0] < nums[1]
+        && nums[1] < nums[2]
+        && nums[2] < nums[3]
+        && nums[3] < nums[4];
+    }
+
+    function isValidEuroNumbers(nums) {
+      return nums is list
+        && nums.size() == 2
+        && nums[0] is int && nums[1] is int
+        && nums[0] >= 1 && nums[1] <= 12
+        && nums[0] < nums[1];
+    }
+
+    function isValidDraw(data, drawId) {
+      return data.keys().hasAll(['year', 'date', 'mainNumbers', 'euroNumbers', 'source', 'updatedAt'])
+        && data.keys().hasOnly(['year', 'date', 'mainNumbers', 'euroNumbers', 'source', 'updatedAt'])
+        && data.year is int && data.year >= 2012 && data.year <= 2100
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^(0[1-9]|[12][0-9]|3[01])\\.(0[1-9]|1[0-2])\\.[0-9]{4}$')
+        && isoMatchesDisplayDate(drawId, data.date, data.year)
+        && isValidMainNumbers(data.mainNumbers)
+        && isValidEuroNumbers(data.euroNumbers)
+        && data.source is string
+        && data.source in ['auto', 'manual', 'import']
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['role', 'createdAt'])
+        && data.keys().hasOnly(['role', 'email', 'createdAt'])
+        && data.role == 'admin'
+        && (!('email' in data) || (data.email is string && data.email.size() >= 3 && data.email.size() <= 254))
+        && data.createdAt is timestamp;
+    }
+
+    // Public read access for draws; strict verified admin-only mutations
+    match /draws/{drawId} {
+      allow get: if isValidDrawId(drawId);
+      allow list: if true;
+      allow create: if isSignedIn()
+        && isValidDrawId(drawId)
+        && isValidDraw(incoming(), drawId)
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidDrawId(drawId)
+        && isValidDraw(incoming(), drawId)
+        && isAdmin()
+        && incoming().year == existing().year
+        && incoming().date == existing().date
+        && incoming().diff(existing()).affectedKeys().hasOnly(['mainNumbers', 'euroNumbers', 'source', 'updatedAt']);
+      allow delete: if isSignedIn()
+        && isValidDrawId(drawId)
+        && isAdmin();
+    }
+
+    // Restricted admin registry (no self-assignment, no public PII leak)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(adminId)
+        && isValidAdminRecord(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(adminId)
+        && isValidAdminRecord(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'email']);
+      allow delete: if isSignedIn()
+        && isValidId(adminId)
+        && isAdmin();
+    }
+  }
+}

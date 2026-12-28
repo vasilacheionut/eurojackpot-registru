@@ -1,0 +1,6 @@
+{
+  "name": "Eurojackpot Registru",
+  "description": "Aplicație full-stack pentru administrarea, validarea și actualizarea automată a extragerilor Eurojackpot cu persistență în Firebase Firestore și autentificare Google.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
