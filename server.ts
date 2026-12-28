@@ -32,15 +32,7 @@ function loadFirebaseConfig(): FirebaseAppletConfig {
 const firebaseConfig = loadFirebaseConfig();
 const PROJECT_ID = firebaseConfig.projectId;
 const DATABASE_ID = firebaseConfig.firestoreDatabaseId || '(default)';
-const EXTRA_ADMIN_EMAILS = (process.env.ADMIN_EMAIL || '')
-  .split(',')
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
-const ADMIN_EMAILS = new Set<string>([
-  'writecenter.info@gmail.com',
-  'vasilacheorionut@gmail.com',
-  ...EXTRA_ADMIN_EMAILS,
-]);
+const ADMIN_EMAIL = 'writecenter.info@gmail.com';
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(PROJECT_ID)}/databases/${encodeURIComponent(DATABASE_ID)}/documents`;
 
 const adminApp = getApps().length ? getApp() : initializeApp({ projectId: PROJECT_ID });
@@ -522,20 +514,9 @@ async function fetchFromEuroJackpotNetArchive(year: number): Promise<{ status: S
   }
 }
 
-async function isCallerAdmin(uid: string, email: string | undefined, emailVerified: boolean, idToken: string): Promise<boolean> {
-  if (!emailVerified) return false;
-  if (email && ADMIN_EMAILS.has(email.toLowerCase())) return true;
-
-  try {
-    const res = await fetch(`${FIRESTORE_BASE}/admins/${encodeURIComponent(uid)}`, {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${idToken}` },
-      signal: AbortSignal.timeout(5000),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
+function isCallerAdmin(email: string | undefined, emailVerified: boolean): boolean {
+  if (!emailVerified || !email) return false;
+  return email.toLowerCase() === ADMIN_EMAIL;
 }
 
 const app = express();
@@ -612,7 +593,7 @@ app.post('/api/sync-draws', async (req: Request, res: Response) => {
     return;
   }
 
-  const allowed = await isCallerAdmin(decoded.uid, decoded.email, decoded.email_verified === true, idToken);
+  const allowed = isCallerAdmin(decoded.email, decoded.email_verified === true);
   if (!allowed) {
     res.status(403).json({
       error: 'Acces interzis. Contul autentificat nu are permisiune de administrator sau emailul nu este verificat.',

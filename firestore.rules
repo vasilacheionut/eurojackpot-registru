@@ -15,10 +15,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isEmailVerified() && (
-        request.auth.token.email in ['writecenter.info@gmail.com', 'vasilacheorionut@gmail.com'] ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isEmailVerified() && request.auth.token.email == 'writecenter.info@gmail.com';
     }
 
     function incoming() {
@@ -27,10 +24,6 @@ service cloud.firestore {
 
     function existing() {
       return resource.data;
-    }
-
-    function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
     function isValidDrawId(drawId) {
@@ -80,14 +73,6 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
-    function isValidAdminRecord(data) {
-      return data.keys().hasAll(['role', 'createdAt'])
-        && data.keys().hasOnly(['role', 'email', 'createdAt'])
-        && data.role == 'admin'
-        && (!('email' in data) || (data.email is string && data.email.size() >= 3 && data.email.size() <= 254))
-        && data.createdAt is timestamp;
-    }
-
     // Public read access for draws; strict verified admin-only mutations
     match /draws/{drawId} {
       allow get: if isValidDrawId(drawId);
@@ -108,24 +93,9 @@ service cloud.firestore {
         && isAdmin();
     }
 
-    // Restricted admin registry (no self-assignment, no public PII leak)
+    // Locked: only the single verified admin email above is authorized to mutate data
     match /admins/{adminId} {
-      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
-      allow list: if isAdmin();
-      allow create: if isSignedIn()
-        && isValidId(adminId)
-        && isValidAdminRecord(incoming())
-        && incoming().createdAt == request.time
-        && isAdmin();
-      allow update: if isSignedIn()
-        && isValidId(adminId)
-        && isValidAdminRecord(incoming())
-        && isAdmin()
-        && incoming().createdAt == existing().createdAt
-        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'email']);
-      allow delete: if isSignedIn()
-        && isValidId(adminId)
-        && isAdmin();
+      allow read, write: if false;
     }
   }
 }

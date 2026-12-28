@@ -4,7 +4,6 @@ import {
   deleteDoc,
   doc,
   documentId,
-  getDoc,
   getDocs,
   limit,
   orderBy,
@@ -19,7 +18,7 @@ import {
   type QuerySnapshot,
   type DocumentData,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType, ADMIN_EMAILS } from '../lib/firebase';
+import { db, handleFirestoreError, OperationType, ADMIN_EMAIL } from '../lib/firebase';
 import {
   validateDrawPayload,
   type DrawSource,
@@ -99,16 +98,8 @@ const PAGE_SIZE = 500;
 const BATCH_LIMIT = 400;
 
 export async function checkUserIsAdmin(user: User | null): Promise<boolean> {
-  if (!user || !user.emailVerified) return false;
-  if (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase())) {
-    return true;
-  }
-  try {
-    const snap = await getDoc(doc(db, 'admins', user.uid));
-    return snap.exists() && snap.data()?.role === 'admin';
-  } catch {
-    return false;
-  }
+  if (!user || !user.emailVerified || !user.email) return false;
+  return user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 }
 
 export async function loadAllDrawsFromFirestore(): Promise<EurojackpotDrawRecord[]> {
