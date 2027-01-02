@@ -15,15 +15,17 @@ import {
 } from '../lib/drawValidation';
 import {
   analyzeImportJson,
+  formatFirestoreErrorMessage,
   importDrawsInBatches,
   type ImportSummary,
+  type ParsedImportItem,
   type ParsedImportPreview,
 } from '../services/drawsService';
 
 interface ImportExportSectionProps {
   draws: EurojackpotDrawRecord[];
   isAdmin: boolean;
-  onImportComplete: () => Promise<void>;
+  onImportComplete: (importedItems?: ParsedImportItem[]) => Promise<void> | void;
 }
 
 export function ImportExportSection({ draws, isAdmin, onImportComplete }: ImportExportSectionProps) {
@@ -86,20 +88,14 @@ export function ImportExportSection({ draws, isAdmin, onImportComplete }: Import
       const result = await importDrawsInBatches(preview, (done, total) => {
         setProgress({ done, total });
       });
+      const importedItems = preview.validNew;
       setSummary(result);
       setPreview(null);
       setSelectedFileName(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
-      await onImportComplete();
+      await onImportComplete(importedItems);
     } catch (err) {
-      let msg = err instanceof Error ? err.message : 'Importul în Firestore a eșuat.';
-      try {
-        const parsed = JSON.parse(msg) as { error?: string };
-        if (parsed.error) msg = parsed.error;
-      } catch {
-        // leave raw
-      }
-      setParseError(msg);
+      setParseError(formatFirestoreErrorMessage(err, 'Importul în Firestore a eșuat.'));
     } finally {
       setImporting(false);
     }

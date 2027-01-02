@@ -47,6 +47,7 @@ export interface YearSyncStat {
 export interface SyncResponse {
   ok: boolean;
   mode?: 'current' | 'all' | 'years';
+  quotaExceeded?: boolean;
   error?: string;
   primarySourceUsed?: 'lottoland' | 'euro-jackpot.net';
   addedCount?: number;
@@ -96,6 +97,20 @@ export interface ParsedImportPreview {
 const DRAWS_COLLECTION = 'draws';
 const PAGE_SIZE = 500;
 const BATCH_LIMIT = 400;
+
+export function formatFirestoreErrorMessage(err: unknown, fallback: string): string {
+  let msg = err instanceof Error ? err.message : fallback;
+  try {
+    const parsed = JSON.parse(msg) as { error?: string };
+    if (parsed.error) msg = parsed.error;
+  } catch {
+    // keep raw message
+  }
+  if (/resource-exhausted|quota exceeded|429/i.test(msg)) {
+    return 'Cota zilnică gratuită Firebase Firestore a fost atinsă (HTTP 429). Limita se resetează automat a doua zi (miezul nopții, ora Pacificului).';
+  }
+  return msg || fallback;
+}
 
 export async function checkUserIsAdmin(user: User | null): Promise<boolean> {
   if (!user || !user.emailVerified || !user.email) return false;

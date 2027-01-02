@@ -26,9 +26,11 @@ import {
   checkUserIsAdmin,
   createDrawInFirestore,
   deleteDrawFromFirestore,
+  formatFirestoreErrorMessage,
   loadAllDrawsFromFirestore,
   triggerAutoSync,
   updateDrawInFirestore,
+  type ParsedImportItem,
   type SyncResponse,
 } from './services/drawsService';
 import { DrawBalls } from './components/DrawBalls';
@@ -78,14 +80,7 @@ export default function App() {
       const data = await loadAllDrawsFromFirestore();
       setDraws(data);
     } catch (err) {
-      let msg = err instanceof Error ? err.message : 'Nu s-au putut încărca extragerile din Firestore.';
-      try {
-        const parsed = JSON.parse(msg) as { error?: string };
-        if (parsed.error) msg = parsed.error;
-      } catch {
-        // leave raw
-      }
-      setLoadError(msg);
+      setLoadError(formatFirestoreErrorMessage(err, 'Nu s-au putut încărca extragerile din Firestore.'));
     } finally {
       setLoadingDraws(false);
     }
@@ -161,13 +156,33 @@ export default function App() {
       const result = await triggerAutoSync(user, { mode, includeArchive: true });
       setSyncReport(result);
       if (result.ok && (result.addedCount ?? 0) > 0) {
-        await fetchDraws();
+        const returnedDraws = result.addedDraws ?? [];
+        if (returnedDraws.length > 0 && returnedDraws.length >= (result.addedCount ?? 0)) {
+          const nowIso = new Date().toISOString();
+          setDraws((prev) => {
+            const byId = new Map(prev.map((d) => [d.id, d]));
+            for (const item of returnedDraws) {
+              byId.set(item.id, {
+                id: item.id,
+                year: item.year,
+                date: item.date,
+                mainNumbers: item.mainNumbers,
+                euroNumbers: item.euroNumbers,
+                source: 'auto',
+                updatedAt: nowIso,
+              });
+            }
+            return Array.from(byId.values()).sort((a, b) => b.id.localeCompare(a.id));
+          });
+        } else {
+          await fetchDraws();
+        }
       }
     } catch (err) {
       setSyncReport({
         ok: false,
         mode,
-        error: err instanceof Error ? err.message : 'Eroare de comunicare cu serverul de sincronizare.',
+        error: formatFirestoreErrorMessage(err, 'Eroare de comunicare cu serverul de sincronizare.'),
       });
     } finally {
       setSyncingMode(null);
@@ -192,32 +207,52 @@ export default function App() {
   const handleSaveDraw = async (payload: EurojackpotDrawInput) => {
     if (modalMode === 'create') {
       const existingIds = new Set(draws.map((d) => d.id));
-      await createDrawInFirestore(payload, existingIds);
+      const created = await createDrawInFirestore(payload, existingIds);
+      setDraws((prev) =>
+        [created, ...prev.filter((d) => d.id !== created.id)].sort((a, b) => b.id.localeCompare(a.id)),
+      );
       showToast('ok', `Extragerea din ${payload.date} a fost adăugată.`);
     } else if (editingDraw) {
-      await updateDrawInFirestore(
+      const updated = await updateDrawInFirestore(
         editingDraw.id,
         payload.year,
         payload.date,
         payload.mainNumbers,
         payload.euroNumbers,
       );
+      setDraws((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
       showToast('ok', `Extragerea din ${payload.date} a fost actualizată.`);
     }
-    await fetchDraws();
   };
+
+  const handleImportComplete = useCallback((importedItems?: ParsedImportItem[]) => {
+    if (!importedItems || importedItems.length === 0) return;
+    const nowIso = new Date().toISOString();
+    setDraws((prev) => {
+      const byId = new Map(prev.map((d) => [d.id, d]));
+      for (const item of importedItems) {
+        byId.set(item.id, {
+          ...item,
+          source: 'import',
+          updatedAt: nowIso,
+        });
+      }
+      return Array.from(byId.values()).sort((a, b) => b.id.localeCompare(a.id));
+    });
+  }, []);
 
   const handleConfirmDelete = async () => {
     if (!deletingDraw) return;
     setDeleteBusy(true);
     try {
       await deleteDrawFromFirestore(deletingDraw.id);
+      const removedId = deletingDraw.id;
       const removedDate = deletingDraw.date;
       setDeletingDraw(null);
+      setDraws((prev) => prev.filter((d) => d.id !== removedId));
       showToast('ok', `Extragerea din ${removedDate} a fost ștearsă.`);
-      await fetchDraws();
     } catch (err) {
-      showToast('err', err instanceof Error ? err.message : 'Ștergerea a eșuat.');
+      showToast('err', formatFirestoreErrorMessage(err, 'Ștergerea a eșuat.'));
     } finally {
       setDeleteBusy(false);
     }
@@ -771,7 +806,7 @@ export default function App() {
         </section>
 
         {/* Import / Export & Public API */}
-        <ImportExportSection draws={draws} isAdmin={isAdmin} onImportComplete={fetchDraws} />
+        <ImportExportSection draws={draws} isAdmin={isAdmin} onImportComplete={handleImportComplete} />
       </main>
 
       <footer className="border-t border-slate-200 bg-white mt-12">

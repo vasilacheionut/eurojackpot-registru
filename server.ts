@@ -125,6 +125,53 @@ function parseFirestoreDrawDoc(doc: FirestoreDocument): (EurojackpotDrawInput & 
   return check.normalized;
 }
 
+class FirestoreApiError extends Error {
+  status: number;
+  quotaExceeded: boolean;
+
+  constructor(status: number, message: string, quotaExceeded = false) {
+    super(message);
+    this.name = 'FirestoreApiError';
+    this.status = status;
+    this.quotaExceeded = quotaExceeded;
+  }
+}
+
+const QUOTA_EXCEEDED_MESSAGE =
+  'Cota zilnică gratuită Firebase Firestore a fost atinsă (HTTP 429 · RESOURCE_EXHAUSTED). Limita se resetează automat a doua zi (miezul nopții, ora Pacificului).';
+
+const DRAWS_CACHE_TTL_MS = 5 * 60 * 1000;
+let drawsCache: { data: (EurojackpotDrawInput & { id: string })[]; fetchedAt: number } | null = null;
+let inflightDrawsPromise: Promise<(EurojackpotDrawInput & { id: string })[]> | null = null;
+
+function parseFirestoreError(status: number, rawBody: string, contextLabel: string): FirestoreApiError {
+  let detail = '';
+  let rpcStatus = '';
+
+  try {
+    const parsed = JSON.parse(rawBody) as unknown;
+    const errObj = Array.isArray(parsed)
+      ? (parsed[0] as { error?: { message?: string; status?: string } } | undefined)?.error
+      : (parsed as { error?: { message?: string; status?: string } } | null)?.error;
+    if (errObj?.message) detail = errObj.message;
+    if (errObj?.status) rpcStatus = errObj.status;
+  } catch {
+    detail = rawBody.replace(/\s+/g, ' ').trim().slice(0, 180);
+  }
+
+  const quotaExceeded =
+    status === 429 ||
+    rpcStatus === 'RESOURCE_EXHAUSTED' ||
+    /quota exceeded|resource_exhausted/i.test(detail);
+
+  if (quotaExceeded) {
+    return new FirestoreApiError(429, QUOTA_EXCEEDED_MESSAGE, true);
+  }
+
+  const suffix = detail ? `: ${detail}` : '';
+  return new FirestoreApiError(status, `${contextLabel} (HTTP ${status})${suffix}`, false);
+}
+
 async function fetchAllPublicDraws(): Promise<(EurojackpotDrawInput & { id: string })[]> {
   const results: (EurojackpotDrawInput & { id: string })[] = [];
   const pageSize = 500;
@@ -153,7 +200,7 @@ async function fetchAllPublicDraws(): Promise<(EurojackpotDrawInput & { id: stri
 
     if (!res.ok) {
       const body = await res.text().catch(() => '');
-      throw new Error(`Firestore read failed (${res.status}): ${body.slice(0, 200)}`);
+      throw parseFirestoreError(res.status, body, 'Citirea extragerilor din Firestore a eșuat');
     }
 
     const rows = (await res.json()) as Array<{ document?: FirestoreDocument }>;
@@ -173,51 +220,95 @@ async function fetchAllPublicDraws(): Promise<(EurojackpotDrawInput & { id: stri
   return results;
 }
 
-async function fetchExistingDrawIds(): Promise<Set<string>> {
-  const ids = new Set<string>();
-  const pageSize = 500;
-  let lastDocName: string | null = null;
-  const maxPages = 20;
+async function getCachedPublicDraws(): Promise<{
+  draws: (EurojackpotDrawInput & { id: string })[];
+  cacheState: 'hit' | 'miss' | 'stale';
+}> {
+  const now = Date.now();
+  if (drawsCache && now - drawsCache.fetchedAt < DRAWS_CACHE_TTL_MS) {
+    return { draws: drawsCache.data, cacheState: 'hit' };
+  }
 
-  for (let page = 0; page < maxPages; page++) {
-    const structuredQuery: Record<string, unknown> = {
-      from: [{ collectionId: 'draws' }],
-      select: { fields: [{ fieldPath: 'year' }] },
-      orderBy: [{ field: { fieldPath: '__name__' }, direction: 'DESCENDING' }],
-      limit: pageSize,
-    };
-    if (lastDocName) {
-      structuredQuery.startAt = {
-        values: [{ referenceValue: lastDocName }],
-        before: false,
-      };
+  if (!inflightDrawsPromise) {
+    inflightDrawsPromise = fetchAllPublicDraws()
+      .then((fresh) => {
+        drawsCache = { data: fresh, fetchedAt: Date.now() };
+        return fresh;
+      })
+      .finally(() => {
+        inflightDrawsPromise = null;
+      });
+  }
+
+  try {
+    const fresh = await inflightDrawsPromise;
+    return { draws: fresh, cacheState: 'miss' };
+  } catch (err) {
+    if (drawsCache) {
+      console.warn('[Firestore cache] Serving stale draws after refresh failure:', err instanceof Error ? err.message : err);
+      return { draws: drawsCache.data, cacheState: 'stale' };
     }
+    throw err;
+  }
+}
 
-    const res = await fetch(`${FIRESTORE_BASE}:runQuery`, {
+function mergeIntoDrawsCache(newDraws: ParsedDraw[]): void {
+  if (!drawsCache || newDraws.length === 0) return;
+  const byId = new Map(drawsCache.data.map((d) => [d.id, d]));
+  for (const d of newDraws) {
+    byId.set(d.id, {
+      id: d.id,
+      year: d.year,
+      date: d.date,
+      mainNumbers: d.mainNumbers,
+      euroNumbers: d.euroNumbers,
+    });
+  }
+  drawsCache = {
+    data: Array.from(byId.values()).sort((a, b) => b.id.localeCompare(a.id)),
+    fetchedAt: Date.now(),
+  };
+}
+
+async function fetchExistingIdsForCandidates(candidateIds: string[], idToken: string): Promise<Set<string>> {
+  const existing = new Set<string>();
+  const validIds = candidateIds.filter((id) => /^\d{4}-\d{2}-\d{2}$/.test(id));
+  if (validIds.length === 0) return existing;
+
+  const baseDocPath = `projects/${PROJECT_ID}/databases/${DATABASE_ID}/documents/draws`;
+  const chunkSize = 100;
+
+  for (let i = 0; i < validIds.length; i += chunkSize) {
+    const chunk = validIds.slice(i, i + chunkSize);
+    const res = await fetch(`${FIRESTORE_BASE}:batchGet`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ structuredQuery }),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({
+        documents: chunk.map((id) => `${baseDocPath}/${id}`),
+        mask: { fieldPaths: ['year'] },
+      }),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
 
     if (!res.ok) {
       const body = await res.text().catch(() => '');
-      throw new Error(`Citirea ID-urilor existente din Firestore a eșuat (${res.status}): ${body.slice(0, 200)}`);
+      throw parseFirestoreError(res.status, body, 'Citirea ID-urilor existente din Firestore a eșuat');
     }
 
-    const rows = (await res.json()) as Array<{ document?: FirestoreDocument }>;
-    const docs = rows.map((r) => r.document).filter((d): d is FirestoreDocument => Boolean(d));
-    for (const doc of docs) {
-      const parts = doc.name.split('/');
-      const docId = parts[parts.length - 1];
-      if (docId) ids.add(docId);
+    const rows = (await res.json()) as Array<{ found?: FirestoreDocument; missing?: string }>;
+    for (const row of rows) {
+      if (row.found?.name) {
+        const parts = row.found.name.split('/');
+        const docId = parts[parts.length - 1];
+        if (docId) existing.add(docId);
+      }
     }
-
-    if (docs.length < pageSize) break;
-    lastDocName = docs[docs.length - 1].name;
   }
 
-  return ids;
+  return existing;
 }
 
 async function commitNewDrawsAsCaller(draws: ParsedDraw[], idToken: string): Promise<void> {
@@ -266,7 +357,7 @@ async function commitNewDrawsAsCaller(draws: ParsedDraw[], idToken: string): Pro
 
     if (!res.ok) {
       const body = await res.text().catch(() => '');
-      throw new Error(`Salvarea în Firestore a eșuat (${res.status}): ${body.slice(0, 300)}`);
+      throw parseFirestoreError(res.status, body, 'Salvarea în Firestore a eșuat');
     }
   }
 }
@@ -535,10 +626,11 @@ app.options(['/api/draws.json', '/api/years-dates.json'], (_req: Request, res: R
 app.get('/api/draws.json', async (_req: Request, res: Response) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=120');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=600');
 
   try {
-    const draws = await fetchAllPublicDraws();
+    const { draws, cacheState } = await getCachedPublicDraws();
+    res.setHeader('X-Data-Cache', cacheState);
     res.json({
       draws: draws.map((d) => ({
         year: d.year,
@@ -548,7 +640,16 @@ app.get('/api/draws.json', async (_req: Request, res: Response) => {
       })),
     });
   } catch (err) {
-    console.error('[GET /api/draws.json] error:', err);
+    const quotaExceeded = err instanceof FirestoreApiError && err.quotaExceeded;
+    if (quotaExceeded) {
+      console.warn('[GET /api/draws.json] Firestore quota exceeded (429)');
+      res.status(429).json({
+        quotaExceeded: true,
+        error: QUOTA_EXCEEDED_MESSAGE,
+      });
+      return;
+    }
+    console.error('[GET /api/draws.json] error:', err instanceof Error ? err.message : err);
     res.status(502).json({
       error: 'Nu s-au putut citi extragerile din baza de date Firestore.',
     });
@@ -559,13 +660,23 @@ app.get('/api/draws.json', async (_req: Request, res: Response) => {
 app.get('/api/years-dates.json', async (_req: Request, res: Response) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=120');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=600');
 
   try {
-    const draws = await fetchAllPublicDraws();
+    const { draws, cacheState } = await getCachedPublicDraws();
+    res.setHeader('X-Data-Cache', cacheState);
     res.json(formatYearsDatesExportJson(draws));
   } catch (err) {
-    console.error('[GET /api/years-dates.json] error:', err);
+    const quotaExceeded = err instanceof FirestoreApiError && err.quotaExceeded;
+    if (quotaExceeded) {
+      console.warn('[GET /api/years-dates.json] Firestore quota exceeded (429)');
+      res.status(429).json({
+        quotaExceeded: true,
+        error: QUOTA_EXCEEDED_MESSAGE,
+      });
+      return;
+    }
+    console.error('[GET /api/years-dates.json] error:', err instanceof Error ? err.message : err);
     res.status(502).json({
       error: 'Nu s-a putut genera years-dates.json din baza de date Firestore.',
     });
@@ -684,12 +795,16 @@ app.post('/api/sync-draws', async (req: Request, res: Response) => {
       return;
     }
 
-    const existingIds = await fetchExistingDrawIds();
     const candidates = Array.from(mergedById.values()).sort((a, b) => b.id.localeCompare(a.id));
+    const existingIds = await fetchExistingIdsForCandidates(
+      candidates.map((d) => d.id),
+      idToken,
+    );
     const newDraws = candidates.filter((d) => !existingIds.has(d.id));
 
     if (newDraws.length > 0) {
       await commitNewDrawsAsCaller(newDraws, idToken);
+      mergeIntoDrawsCache(newDraws);
     }
 
     const fetchedByYear = new Map<number, number>();
@@ -736,10 +851,23 @@ app.post('/api/sync-draws', async (req: Request, res: Response) => {
       })),
     });
   } catch (err) {
-    console.error('[POST /api/sync-draws] error:', err);
-    res.status(500).json({
+    if (err instanceof FirestoreApiError && err.quotaExceeded) {
+      console.warn('[POST /api/sync-draws] Firestore quota exceeded (429)');
+      res.status(429).json({
+        ok: false,
+        mode,
+        quotaExceeded: true,
+        error: err.message,
+      });
+      return;
+    }
+    const status = err instanceof FirestoreApiError && err.status >= 400 && err.status < 600 ? err.status : 500;
+    const message = err instanceof Error ? err.message : 'Eroare internă la sincronizarea extragerilor.';
+    console.error('[POST /api/sync-draws] error:', message);
+    res.status(status).json({
       ok: false,
-      error: err instanceof Error ? err.message : 'Eroare internă la sincronizarea extragerilor.',
+      mode,
+      error: message,
     });
   }
 });
