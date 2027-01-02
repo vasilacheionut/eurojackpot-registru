@@ -153,7 +153,11 @@ export default function App() {
     setSyncingMode(mode);
     setSyncReport(null);
     try {
-      const result = await triggerAutoSync(user, { mode, includeArchive: true });
+      const result = await triggerAutoSync(user, {
+        mode,
+        includeArchive: true,
+        knownIds: draws.length > 0 ? draws.map((d) => d.id) : undefined,
+      });
       setSyncReport(result);
       if (result.ok && (result.addedCount ?? 0) > 0) {
         const returnedDraws = result.addedDraws ?? [];

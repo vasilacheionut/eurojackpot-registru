@@ -352,7 +352,7 @@ export async function importDrawsInBatches(
 
 export async function triggerAutoSync(
   user: User,
-  options: { mode?: 'current' | 'all' | 'years'; years?: number[]; includeArchive?: boolean } = {},
+  options: { mode?: 'current' | 'all' | 'years'; years?: number[]; includeArchive?: boolean; knownIds?: string[] } = {},
 ): Promise<SyncResponse> {
   const idToken = await user.getIdToken();
   const res = await fetch('/api/sync-draws', {
@@ -365,6 +365,7 @@ export async function triggerAutoSync(
       mode: options.mode ?? 'current',
       years: options.years,
       includeArchive: options.includeArchive !== false,
+      knownIds: options.knownIds,
     }),
   });
 

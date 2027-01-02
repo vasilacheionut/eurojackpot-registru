@@ -796,10 +796,28 @@ app.post('/api/sync-draws', async (req: Request, res: Response) => {
     }
 
     const candidates = Array.from(mergedById.values()).sort((a, b) => b.id.localeCompare(a.id));
-    const existingIds = await fetchExistingIdsForCandidates(
-      candidates.map((d) => d.id),
-      idToken,
-    );
+
+    const clientKnownIds = new Set<string>();
+    if (Array.isArray(req.body?.knownIds)) {
+      for (const rawId of req.body.knownIds) {
+        if (typeof rawId === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawId)) {
+          clientKnownIds.add(rawId);
+        }
+      }
+    }
+
+    const candidatesToCheck = candidates.filter((d) => !clientKnownIds.has(d.id));
+    const existingIds = new Set<string>(clientKnownIds);
+    if (candidatesToCheck.length > 0) {
+      const remoteExisting = await fetchExistingIdsForCandidates(
+        candidatesToCheck.map((d) => d.id),
+        idToken,
+      );
+      for (const id of remoteExisting) {
+        existingIds.add(id);
+      }
+    }
+
     const newDraws = candidates.filter((d) => !existingIds.has(d.id));
 
     if (newDraws.length > 0) {
